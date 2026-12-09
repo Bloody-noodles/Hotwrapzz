@@ -1,6 +1,8 @@
 ---
+import { menuItems } from "../data/menu";
+const catalogue = menuItems.map(({id,name,price})=>({id,name,price}));
 ---
-<div class="cart-shell" transition:persist="hotwrapzzz-cart">
+<div class="cart-shell" data-catalogue={JSON.stringify(catalogue)} transition:persist="hotwrapzzz-cart">
 <aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
   <div class="cart-backdrop" data-cart-close></div>
   <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
@@ -22,6 +24,8 @@
 <script data-astro-rerun>
   type Line = { id:string; name:string; price:number; qty:number };
   const storageKey = "hotwrapzzz-cart-v1";
+  const catalogueNode = document.querySelector<HTMLElement>(".cart-shell");
+  const catalogue = new Map((JSON.parse(catalogueNode?.dataset.catalogue || "[]") as {id:string;name:string;price:number}[]).map(item=>[item.id,item]));
   const drawer = document.querySelector<HTMLElement>("#cart-drawer");
   const openButton = document.querySelector<HTMLButtonElement>("#cart-open");
   const linesNode = document.querySelector<HTMLElement>("#cart-lines");
@@ -35,7 +39,7 @@
   let cart: Line[] = [];
   const money = (n:number) => "₦" + n.toLocaleString("en-NG");
   const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch {} };
-  const read = () => { try { const value = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (Array.isArray(value)) cart = value; } catch { cart=[]; } };
+  const read = () => { try { const value = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (Array.isArray(value)) cart = value.filter((line:any)=>catalogue.has(line?.id)).map((line:any)=>({ ...catalogue.get(line.id)!, qty:Math.max(1,Math.min(50,Math.floor(Number(line.qty)||1))) })); } catch { cart=[]; } };
   const render = () => {
     const count = cart.reduce((sum,line)=>sum+line.qty,0);
     const total = cart.reduce((sum,line)=>sum+line.price*line.qty,0);
