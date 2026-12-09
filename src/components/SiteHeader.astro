@@ -4,7 +4,7 @@ const links = [
   { href:"/", label:"Home" }, { href:"/menu", label:"Menu" }, { href:"/gallery", label:"Gallery" }, { href:"/about", label:"Our Story" }, { href:"/contact", label:"Find Us" }
 ];
 ---
-<header class="site-header">
+<header class="site-header" transition:persist="hotwrapzzz-header">
   <a class="brand-lockup" href="/" aria-label="Hotwrapzzz home"><span class="brand-mark">H</span><span class="brand-name">Hotwrapzzz</span></a>
   <nav class="desktop-nav" aria-label="Main navigation">
     {links.map(link => <a href={link.href} class:list={{ active: current === link.href }}>{link.label}</a>)}
@@ -18,7 +18,7 @@ const links = [
     <a href="/menu" class="mobile-order">Start an order ↗</a>
   </nav>
 </header>
-<script>
+<script data-astro-rerun>
   const menuButton = document.querySelector<HTMLButtonElement>(".mobile-menu-toggle");
   const header = document.querySelector<HTMLElement>(".site-header");
   menuButton?.addEventListener("click", () => {
