@@ -1,5 +1,3 @@
 import { defineConfig } from "astro/config";
-
-export default defineConfig({
-  site: "https://hotwrapzzz.com",
-});
+import vercel from "@astrojs/vercel/serverless";
+export default defineConfig({site:"https://hotwrapzzz.com",output:"server",adapter:vercel()});

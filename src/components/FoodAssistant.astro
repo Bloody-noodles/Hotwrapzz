@@ -1,0 +1,47 @@
+---
+import { menuItems } from "../data/menu";
+const assistantMenu = menuItems.map(({id,name,price,category,note})=>({id,name,price,category,note}));
+---
+<div class="assistant-shell" transition:persist="hotwrapzzz-assistant" data-menu={JSON.stringify(assistantMenu)}>
+  <button class="assistant-launcher" id="assistant-launcher" type="button" aria-expanded="false" aria-controls="assistant-panel"><span>✳</span> Need a hand choosing? <b>↗</b></button>
+  <section class="assistant-panel" id="assistant-panel" aria-label="Hotwrapzzz food assistant" aria-hidden="true">
+    <header class="assistant-header"><div><p class="eyebrow">THE HOTWRAPZZZ FOOD GUIDE</p><h2>What's the craving?</h2><span>Menu help, ideas and order planning.</span></div><button id="assistant-close" type="button" aria-label="Close assistant">×</button></header>
+    <div class="assistant-messages" id="assistant-messages" aria-live="polite">
+      <div class="assistant-message assistant-reply">Hey! Tell me what you're in the mood for, or ask me to help you choose from the menu.</div>
+      <div class="assistant-quick-prompts"><button type="button" data-prompt="What can I get for under ₦6,000?">Under ₦6,000</button><button type="button" data-prompt="Help me choose something filling.">Help me choose</button><button type="button" data-prompt="What drinks and treats are on the menu?">Drinks & treats</button></div>
+    </div>
+    <div class="assistant-error" id="assistant-error" role="status" hidden></div>
+    <form class="assistant-compose" id="assistant-form"><input id="assistant-input" maxlength="800" placeholder="Tell us what you're craving..." aria-label="Message the food assistant" required/><button type="submit" aria-label="Send message">↑</button></form>
+    <p class="assistant-footnote">Your bag is the source of truth for your order.</p>
+  </section>
+</div>
+<script>
+  type ChatMessage={role:"user"|"assistant";content:string};
+  type Item={id:string;name:string;price:number;category:string;note?:string};
+  const shell=document.querySelector<HTMLElement>(".assistant-shell"), launcher=document.querySelector<HTMLButtonElement>("#assistant-launcher"), panel=document.querySelector<HTMLElement>("#assistant-panel"), form=document.querySelector<HTMLFormElement>("#assistant-form"), input=document.querySelector<HTMLInputElement>("#assistant-input"), messages=document.querySelector<HTMLElement>("#assistant-messages"), error=document.querySelector<HTMLElement>("#assistant-error");
+  const menu=JSON.parse(shell?.dataset.menu||"[]") as Item[], menuMap=new Map(menu.map(item=>[item.id,item]));
+  let history:ChatMessage[]=[], busy=false;
+  const open=()=>{panel?.classList.add("is-open");panel?.setAttribute("aria-hidden","false");launcher?.setAttribute("aria-expanded","true");input?.focus();};
+  const close=()=>{panel?.classList.remove("is-open");panel?.setAttribute("aria-hidden","true");launcher?.setAttribute("aria-expanded","false");};
+  const addText=(role:"user"|"assistant",text:string)=>{const node=document.createElement("div");node.className="assistant-message "+(role==="user"?"assistant-user":"assistant-reply");node.textContent=text;messages?.append(node);if(messages)messages.scrollTop=messages.scrollHeight;};
+  const addSuggestion=(item:Item,qty:number)=>{const card=document.createElement("div");card.className="assistant-suggestion";const copy=document.createElement("div");const name=document.createElement("strong");name.textContent=item.name;const price=document.createElement("span");price.textContent="₦"+item.price.toLocaleString("en-NG")+" each";copy.append(name,price);const button=document.createElement("button");button.type="button";button.textContent="Add to bag";button.addEventListener("click",()=>{window.dispatchEvent(new CustomEvent("hotwrapzzz:add-item",{detail:{id:item.id,quantity:qty}}));button.textContent="Added to bag";button.disabled=true;});card.append(copy,button);messages?.append(card);if(messages)messages.scrollTop=messages.scrollHeight;};
+  launcher?.addEventListener("click",()=>panel?.classList.contains("is-open")?close():open());
+  document.querySelector("#assistant-close")?.addEventListener("click",close);
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")close();});
+  document.querySelectorAll<HTMLButtonElement>("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{if(input){input.value=button.dataset.prompt||"";input.focus();}}));
+  form?.addEventListener("submit",async event=>{
+    event.preventDefault();const message=input?.value.trim()||"";if(!message||busy)return;
+    history=[...history,{role:"user",content:message}].slice(-10);addText("user",message);if(input)input.value="";if(error){error.hidden=true;error.textContent="";}busy=true;
+    const submit=form.querySelector<HTMLButtonElement>("button[type=submit]");if(submit)submit.disabled=true;
+    const pending=document.createElement("div");pending.className="assistant-message assistant-reply";pending.textContent="One moment…";messages?.append(pending);
+    try{
+      let cart:{itemId:string;quantity:number}[]=[];
+      try{const saved=JSON.parse(localStorage.getItem("hotwrapzzz-cart-v1")||"[]");if(Array.isArray(saved))cart=saved.map((line:any)=>({itemId:String(line.id),quantity:Number(line.qty)}));}catch{}
+      const response=await fetch("/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history,cart})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"The food guide is unavailable.");
+      pending.remove();const reply=String(data.reply||"What else can I help you find?");history=[...history,{role:"assistant",content:reply}].slice(-10);addText("assistant",reply);
+      for(const suggestion of (Array.isArray(data.suggestions)?data.suggestions:[])){const item=menuMap.get(suggestion.itemId);if(item&&Number.isInteger(suggestion.quantity)&&suggestion.quantity>0&&suggestion.quantity<=10)addSuggestion(item,suggestion.quantity);}
+    }catch(reason){pending.remove();if(error){error.textContent=reason instanceof Error?reason.message:"Something went wrong. Try again.";error.hidden=false;}}
+    finally{busy=false;if(submit)submit.disabled=false;input?.focus();}
+  });
+</script>
