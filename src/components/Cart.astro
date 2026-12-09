@@ -21,7 +21,7 @@ const catalogue = menuItems.map(({id,name,price})=>({id,name,price}));
 </aside>
 <button class="cart-fab" id="cart-open" type="button" aria-label="Open shopping bag"><span>Bag</span><b id="cart-badge">0</b></button>
 </div>
-<script data-astro-rerun>
+<script>
   type Line = { id:string; name:string; price:number; qty:number };
   const storageKey = "hotwrapzzz-cart-v1";
   const catalogueNode = document.querySelector<HTMLElement>(".cart-shell");
