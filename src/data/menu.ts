@@ -1,4 +1,4 @@
-export type MenuCategory = "Shawarma" | "Burgers & Sandwiches" | "Sides" | "Drinks & Treats" | "Mini Chops / Party Packs";
+export type MenuCategory = "Shawarma" | "Burgers & Sandwiches" | "Sides" | "Drinks & Treats" | "Mini Chops / Party Packs" | "Add-ons";
 export interface MenuItem { id: string; name: string; price: number; category: MenuCategory; note?: string; }
 export const menuItems: MenuItem[] = [
   { id:"shawarma-regular-beef", name:"Regular Beef (1 sausage)", price:5800, category:"Shawarma" },
@@ -6,6 +6,8 @@ export const menuItems: MenuItem[] = [
   { id:"shawarma-supreme", name:"Supreme (2 sausages)", price:7000, category:"Shawarma" },
   { id:"shawarma-supreme-cheese", name:"Supreme (2 sausages/cheese)", price:8000, category:"Shawarma" },
   { id:"shawarma-goat", name:"Goat Shawarma", price:7500, category:"Shawarma" },
+  { id:"extra-sausage", name:"Extra sausage", price:1000, category:"Add-ons" },
+  { id:"extra-cheese-cream", name:"Extra cheese/cream", price:1500, category:"Add-ons" },
   { id:"burger-regular-beef", name:"Regular Beef", price:5500, category:"Burgers & Sandwiches" },
   { id:"burger-regular-chicken", name:"Regular Chicken", price:5500, category:"Burgers & Sandwiches" },
   { id:"burger-special-beef", name:"Special Beef (Cheese)", price:7000, category:"Burgers & Sandwiches" },
@@ -38,5 +40,5 @@ export const menuItems: MenuItem[] = [
   { id:"maxi-chops", name:"Maxi Chops", price:19000, category:"Mini Chops / Party Packs", note:"4 samosas, 4 spring rolls, 15 puffs, 3 peppered chicken" },
   { id:"party-chops", name:"Party Chops", price:26000, category:"Mini Chops / Party Packs", note:"6 samosas, 6 spring rolls, 20 puffs, 4 peppered chicken" },
 ];
-export const categories: MenuCategory[] = ["Shawarma","Burgers & Sandwiches","Sides","Drinks & Treats","Mini Chops / Party Packs"];
+export const categories: MenuCategory[] = ["Shawarma","Burgers & Sandwiches","Sides","Drinks & Treats","Mini Chops / Party Packs","Add-ons"];
 export const formatNaira = (amount: number) => new Intl.NumberFormat("en-NG", { style:"currency", currency:"NGN", maximumFractionDigits:0 }).format(amount);
