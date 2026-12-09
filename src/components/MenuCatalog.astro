@@ -1,5 +1,11 @@
 ---
 import { menuItems, categories, formatNaira } from "../data/menu";
+const categoryVisuals: Record<string,string> = {
+  "Shawarma": "/images/FB_IMG_1796803709562.jpg",
+  "Burgers & Sandwiches": "/images/FB_IMG_1796803705325.jpg",
+  "Sides": "/images/FB_IMG_1796806874534.jpg",
+  "Drinks & Treats": "/images/FB_IMG_1796806783793.jpg"
+};
 ---
 <section class="menu-catalog">
   <div class="menu-filter" role="group" aria-label="Filter menu categories">
@@ -7,7 +13,7 @@ import { menuItems, categories, formatNaira } from "../data/menu";
     {categories.map(category => <button class="filter-chip" data-filter={category} type="button">{category}</button>)}
   </div>
   {categories.map(category => <section class="menu-group" data-category-group={category}>
-    <div class="menu-group-heading"><p class="eyebrow">MADE TO HIT THE SPOT</p><h2>{category}</h2></div>
+    <div class="menu-group-heading"><div><p class="eyebrow">MADE TO HIT THE SPOT</p><h2>{category}</h2></div>{categoryVisuals[category] && <img class="menu-category-photo" src={categoryVisuals[category]} alt={category + " from Hotwrapzzz"} loading="lazy" />}</div>
     <div class="menu-grid">
       {menuItems.filter(item=>item.category===category).map(item => <article class="menu-card" data-category={item.category}>
         <div class="menu-card-top"><span class="menu-dot" aria-hidden="true">✳</span><span class="menu-category-label">{item.category}</span></div>
