@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import BackgroundMusic from "../components/BackgroundMusic.astro";
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title?: string;
@@ -17,6 +18,7 @@ const { title = "Hotwrapzzz | More than just a bite!!", description = "Hotwrapzz
     <meta name="theme-color" content="#560000" />
     <title>{title}</title>
     <link rel="preload" href="/mochilo.otf.ttf" as="font" type="font/ttf" crossorigin />
+    <ClientRouter />
   </head>
   <body>
     <slot />
