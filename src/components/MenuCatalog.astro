@@ -17,7 +17,7 @@ import { menuItems, categories, formatNaira } from "../data/menu";
     </div>
   </section>)}
 </section>
-<script>
+<script data-astro-rerun>
   const chips = [...document.querySelectorAll<HTMLButtonElement>(".filter-chip")];
   const groups = [...document.querySelectorAll<HTMLElement>("[data-category-group]")];
   chips.forEach(chip=>chip.addEventListener("click",()=>{
