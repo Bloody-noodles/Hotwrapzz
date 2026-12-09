@@ -1,0 +1,25 @@
+---
+import "../styles/global.css";
+import BackgroundMusic from "../components/BackgroundMusic.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = "Hotwrapzzz | More than just a bite!!", description = "Hotwrapzzz — shawarmas, burgers, treats and more in Jahi, Abuja." } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#560000" />
+    <title>{title}</title>
+    <link rel="preload" href="/mochilo.otf.ttf" as="font" type="font/ttf" crossorigin />
+  </head>
+  <body>
+    <slot />
+    <BackgroundMusic />
+  </body>
+</html>

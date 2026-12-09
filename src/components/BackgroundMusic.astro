@@ -1,0 +1,140 @@
+---
+/*
+ * Persistent site soundtrack.
+ * Playback starts only after an explicit visitor click because browsers
+ * commonly block audible autoplay. Astro's ClientRouter keeps this element
+ * alive while navigating between internal pages.
+ */
+---
+<aside class="music-player" transition:persist="hotwrapzzz-music" aria-label="Background music player">
+  <audio id="hotwrapzzz-audio" preload="none"></audio>
+  <button class="music-toggle" id="music-toggle" type="button" aria-label="Enable background music" aria-pressed="false">
+    <span class="music-icon" aria-hidden="true">♫</span>
+    <span class="music-label">Play music</span>
+  </button>
+  <button class="music-mute" id="music-mute" type="button" aria-label="Mute music" hidden>
+    <span aria-hidden="true">◖</span>
+  </button>
+  <span class="music-track" id="music-track" aria-live="polite">Hotwrapzzz soundtrack</span>
+</aside>
+
+<script>
+  const playlist = [
+    { title: "Pretty Little Baby", src: "/audio/Conny_Francis_-_Pretty_Little_Baby_(mp3.pm).mp3" },
+    { title: "Feeling Good — Michael Bublé", src: "/audio/E_V_O_L_U_T_I_O_N_-_Feeling_Good_Michael_Buble_(mp3.pm).mp3" },
+    { title: "Just the Two of Us", src: "/audio/Grover-Washington-Jr.-Just-the-Two-of-Us-feat.-Bill-Withers.mp3" },
+  ];
+
+  const audio = document.querySelector<HTMLAudioElement>("#hotwrapzzz-audio");
+  const toggle = document.querySelector<HTMLButtonElement>("#music-toggle");
+  const mute = document.querySelector<HTMLButtonElement>("#music-mute");
+  const label = document.querySelector<HTMLElement>("#music-track");
+  const toggleText = toggle?.querySelector<HTMLElement>(".music-label");
+
+  if (audio && toggle && mute && label && toggleText && !toggle.dataset.ready) {
+    toggle.dataset.ready = "true";
+    let currentTrack = 0;
+    let started = false;
+
+    const setPlayingUI = (playing: boolean) => {
+      toggleText.textContent = playing ? "Pause music" : started ? "Resume music" : "Play music";
+      toggle.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
+      toggle.setAttribute("aria-pressed", String(playing));
+      mute.hidden = !started;
+    };
+
+    const playTrack = async (index: number) => {
+      currentTrack = index;
+      audio.src = playlist[currentTrack].src;
+      label.textContent = playlist[currentTrack].title;
+      try {
+        await audio.play();
+        started = true;
+        setPlayingUI(true);
+      } catch {
+        setPlayingUI(false);
+        label.textContent = "Tap play to start the soundtrack";
+      }
+    };
+
+    toggle.addEventListener("click", async () => {
+      if (!started) {
+        await playTrack(currentTrack);
+      } else if (audio.paused) {
+        try {
+          await audio.play();
+          setPlayingUI(true);
+        } catch {
+          setPlayingUI(false);
+        }
+      } else {
+        audio.pause();
+        setPlayingUI(false);
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      if (currentTrack < playlist.length - 1) {
+        void playTrack(currentTrack + 1);
+      } else {
+        currentTrack = 0;
+        started = false;
+        audio.removeAttribute("src");
+        setPlayingUI(false);
+        label.textContent = "Playlist complete — play again?";
+        toggleText.textContent = "Play again";
+      }
+    });
+
+    mute.addEventListener("click", () => {
+      audio.muted = !audio.muted;
+      mute.setAttribute("aria-label", audio.muted ? "Unmute music" : "Mute music");
+      mute.textContent = audio.muted ? "◌" : "◖";
+    });
+
+    audio.addEventListener("play", () => setPlayingUI(true));
+    audio.addEventListener("pause", () => setPlayingUI(false));
+  }
+</script>
+
+<style>
+  .music-player {
+    position: fixed;
+    z-index: 50;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    max-width: calc(100vw - 2rem);
+    padding: .5rem .65rem;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 999px;
+    background: #2a0808;
+    color: #fff;
+    box-shadow: 0 8px 28px rgba(0,0,0,.22);
+    font: 600 .82rem/1.2 Inter, system-ui, sans-serif;
+  }
+  .music-toggle, .music-mute {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 2.35rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fed207;
+    color: #2a0808;
+    padding: .45rem .85rem;
+    font: inherit;
+    cursor: pointer;
+  }
+  .music-mute { width: 2.35rem; padding: 0; background: rgba(255,255,255,.13); color: #fff; }
+  .music-icon { font-size: 1.1rem; }
+  .music-track { overflow: hidden; max-width: 10rem; color: rgba(255,255,255,.86); text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 480px) {
+    .music-player { right: .65rem; bottom: .65rem; gap: .35rem; }
+    .music-track { max-width: 6.5rem; font-size: .72rem; }
+    .music-toggle { padding-inline: .7rem; }
+  }
+</style>
