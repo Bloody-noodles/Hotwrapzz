@@ -3,7 +3,7 @@ import { menuItems } from "../data/menu";
 const assistantMenu = menuItems.map(({id,name,price,category,note})=>({id,name,price,category,note}));
 ---
 <div class="assistant-shell" transition:persist="hotwrapzzz-assistant" data-menu={JSON.stringify(assistantMenu)}>
-  <button class="assistant-launcher" id="assistant-launcher" type="button" aria-expanded="false" aria-controls="assistant-panel"><span>✳</span> Need a hand choosing? <b>↗</b></button>
+  <button class="assistant-launcher" id="assistant-launcher" type="button" aria-expanded="false" aria-controls="assistant-panel"><span aria-hidden="true">✳</span><span class="assistant-launcher-label">Need a hand choosing?</span><span class="assistant-launcher-mobile">Food guide</span><b aria-hidden="true">↗</b></button>
   <section class="assistant-panel" id="assistant-panel" aria-label="Hotwrapzzz food assistant" aria-hidden="true">
     <header class="assistant-header"><div><p class="eyebrow">THE HOTWRAPZZZ FOOD GUIDE</p><h2>What's the craving?</h2><span>Menu help, ideas and order planning.</span></div><button id="assistant-close" type="button" aria-label="Close assistant">×</button></header>
     <div class="assistant-messages" id="assistant-messages" aria-live="polite">
