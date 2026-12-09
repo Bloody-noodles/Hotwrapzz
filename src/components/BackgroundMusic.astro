@@ -132,9 +132,10 @@
   .music-mute { width: 2.35rem; padding: 0; background: rgba(255,255,255,.13); color: #fff; }
   .music-icon { font-size: 1.1rem; }
   .music-track { overflow: hidden; max-width: 10rem; color: rgba(255,255,255,.86); text-overflow: ellipsis; white-space: nowrap; }
-  @media (max-width: 480px) {
-    .music-player { right: .65rem; bottom: .65rem; gap: .35rem; }
-    .music-track { max-width: 6.5rem; font-size: .72rem; }
-    .music-toggle { padding-inline: .7rem; }
+  @media (max-width: 680px) {
+    .music-player { z-index: 35; right: .75rem; bottom: 4.45rem; gap: .3rem; max-width: none; padding: .3rem; }
+    .music-track, .music-label { display: none; }
+    .music-toggle, .music-mute { width: 2.65rem; height: 2.65rem; min-height: 2.65rem; padding: 0; }
+    .music-icon { font-size: 1.25rem; }
   }
 </style>
