@@ -1,12 +1,11 @@
 ---
 import "../styles/global.css";
 import BackgroundMusic from "../components/BackgroundMusic.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Cart from "../components/Cart.astro";
 import { ClientRouter } from "astro:transitions";
-
-interface Props {
-  title?: string;
-  description?: string;
-}
+interface Props { title?: string; description?: string; }
 const { title = "Hotwrapzzz | More than just a bite!!", description = "Hotwrapzzz — shawarmas, burgers, treats and more in Jahi, Abuja." } = Astro.props;
 ---
 <!doctype html>
@@ -21,7 +20,10 @@ const { title = "Hotwrapzzz | More than just a bite!!", description = "Hotwrapzz
     <ClientRouter />
   </head>
   <body>
+    <SiteHeader />
     <slot />
+    <SiteFooter />
+    <Cart />
     <BackgroundMusic />
   </body>
 </html>

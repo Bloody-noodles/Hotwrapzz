@@ -1,0 +1,28 @@
+---
+import { menuItems, categories, formatNaira } from "../data/menu";
+---
+<section class="menu-catalog">
+  <div class="menu-filter" role="group" aria-label="Filter menu categories">
+    <button class="filter-chip is-active" data-filter="All" type="button">Everything</button>
+    {categories.map(category => <button class="filter-chip" data-filter={category} type="button">{category}</button>)}
+  </div>
+  {categories.map(category => <section class="menu-group" data-category-group={category}>
+    <div class="menu-group-heading"><p class="eyebrow">MADE TO HIT THE SPOT</p><h2>{category}</h2></div>
+    <div class="menu-grid">
+      {menuItems.filter(item=>item.category===category).map(item => <article class="menu-card" data-category={item.category}>
+        <div class="menu-card-top"><span class="menu-dot" aria-hidden="true">✳</span><span class="menu-category-label">{item.category}</span></div>
+        <div class="menu-card-copy"><h3>{item.name}</h3>{item.note && <p>{item.note}</p>}</div>
+        <div class="menu-card-bottom"><strong>{formatNaira(item.price)}</strong><button class="add-button" type="button" data-add-to-cart data-id={item.id} data-name={item.name} data-price={item.price} aria-label={"Add "+item.name+" to bag"}>+</button></div>
+      </article>)}
+    </div>
+  </section>)}
+</section>
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".filter-chip")];
+  const groups = [...document.querySelectorAll<HTMLElement>("[data-category-group]")];
+  chips.forEach(chip=>chip.addEventListener("click",()=>{
+    const selected = chip.dataset.filter || "All";
+    chips.forEach(item=>item.classList.toggle("is-active",item===chip));
+    groups.forEach(group=>group.hidden = selected!=="All" && group.dataset.categoryGroup!==selected);
+  }));
+</script>

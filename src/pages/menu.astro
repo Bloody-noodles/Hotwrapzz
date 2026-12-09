@@ -1,10 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import MenuCatalog from "../components/MenuCatalog.astro";
 ---
-<BaseLayout title="Menu | Hotwrapzzz">
-  <main style="padding:4rem 1.5rem;max-width:60rem;margin:auto">
-    <h1 style="font-family:Mochilo,cursive;font-size:4rem;color:#560000">Our Menu</h1>
-    <p>Menu page foundation. Product catalogue and cart integration follow.</p>
-    <a href="/">Back home</a>
+<BaseLayout title="Menu | Hotwrapzzz" description="Explore the Hotwrapzzz menu — shawarma, burgers, sides, drinks, treats and party chops in Abuja.">
+  <main>
+    <section class="page-hero menu-page-hero"><p class="eyebrow">THE GOOD STUFF STARTS HERE</p><h1>Pick your <em>pleasure.</em></h1><p>Take a look around, find what you're craving and add it to your bag.</p></section>
+    <div class="section-wrap menu-page-content"><MenuCatalog /></div>
   </main>
 </BaseLayout>

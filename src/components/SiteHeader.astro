@@ -1,0 +1,30 @@
+---
+const current = Astro.url.pathname;
+const links = [
+  { href:"/", label:"Home" }, { href:"/menu", label:"Menu" }, { href:"/gallery", label:"Gallery" }, { href:"/about", label:"Our Story" }, { href:"/contact", label:"Find Us" }
+];
+---
+<header class="site-header">
+  <a class="brand-lockup" href="/" aria-label="Hotwrapzzz home"><span class="brand-mark">H</span><span class="brand-name">Hotwrapzzz</span></a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    {links.map(link => <a href={link.href} class:list={{ active: current === link.href }}>{link.label}</a>)}
+  </nav>
+  <div class="header-actions">
+    <a class="header-order" href="/menu">Order now <span aria-hidden="true">↗</span></a>
+    <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    {links.map(link => <a href={link.href}>{link.label}</a>)}
+    <a href="/menu" class="mobile-order">Start an order ↗</a>
+  </nav>
+</header>
+<script>
+  const menuButton = document.querySelector<HTMLButtonElement>(".mobile-menu-toggle");
+  const header = document.querySelector<HTMLElement>(".site-header");
+  menuButton?.addEventListener("click", () => {
+    const open = header?.classList.toggle("menu-open") ?? false;
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    menuButton.textContent = open ? "×" : "☰";
+  });
+</script>

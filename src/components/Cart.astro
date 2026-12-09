@@ -1,0 +1,80 @@
+---
+---
+<aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
+  <div class="cart-backdrop" data-cart-close></div>
+  <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="cart-heading"><div><p class="eyebrow">YOUR SELECTION</p><h2 id="cart-title">Your bag <span id="cart-count">(0)</span></h2></div><button class="icon-button" type="button" data-cart-close aria-label="Close bag">×</button></div>
+    <div class="cart-lines" id="cart-lines"><p class="cart-empty">Your bag is waiting for something good.</p></div>
+    <div class="cart-bottom">
+      <div class="cart-total"><span>Subtotal</span><strong id="cart-total">₦0</strong></div>
+      <p class="cart-note">Delivery charges, if applicable, are confirmed separately.</p>
+      <label class="field-label" for="order-type">How would you like it?</label>
+      <select id="order-type"><option value="Pickup">Pickup at Jahi shop</option><option value="Delivery">Delivery</option></select>
+      <label class="field-label" for="customer-name">Your name</label><input id="customer-name" type="text" placeholder="Name for the order" autocomplete="name" />
+      <label class="field-label" for="order-note">Anything else? <span>(optional)</span></label><textarea id="order-note" rows="2" placeholder="Add a note for the team"></textarea>
+      <button class="button button-primary checkout-button" id="whatsapp-checkout" type="button" disabled>Continue on WhatsApp <span>↗</span></button>
+    </div>
+  </section>
+</aside>
+<button class="cart-fab" id="cart-open" type="button" aria-label="Open shopping bag"><span>Bag</span><b id="cart-badge">0</b></button>
+<script>
+  type Line = { id:string; name:string; price:number; qty:number };
+  const storageKey = "hotwrapzzz-cart-v1";
+  const drawer = document.querySelector<HTMLElement>("#cart-drawer");
+  const openButton = document.querySelector<HTMLButtonElement>("#cart-open");
+  const linesNode = document.querySelector<HTMLElement>("#cart-lines");
+  const totalNode = document.querySelector<HTMLElement>("#cart-total");
+  const countNode = document.querySelector<HTMLElement>("#cart-count");
+  const badgeNode = document.querySelector<HTMLElement>("#cart-badge");
+  const checkout = document.querySelector<HTMLButtonElement>("#whatsapp-checkout");
+  const nameInput = document.querySelector<HTMLInputElement>("#customer-name");
+  const noteInput = document.querySelector<HTMLTextAreaElement>("#order-note");
+  const typeInput = document.querySelector<HTMLSelectElement>("#order-type");
+  let cart: Line[] = [];
+  const money = (n:number) => "₦" + n.toLocaleString("en-NG");
+  const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(cart)); } catch {} };
+  const read = () => { try { const value = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (Array.isArray(value)) cart = value; } catch { cart=[]; } };
+  const render = () => {
+    const count = cart.reduce((sum,line)=>sum+line.qty,0);
+    const total = cart.reduce((sum,line)=>sum+line.price*line.qty,0);
+    if (countNode) countNode.textContent = "(" + count + ")";
+    if (badgeNode) badgeNode.textContent = String(count);
+    if (totalNode) totalNode.textContent = money(total);
+    if (checkout) checkout.disabled = cart.length === 0;
+    if (!linesNode) return;
+    linesNode.innerHTML = cart.length ? cart.map(line => `
+      <article class="cart-line">
+        <div class="cart-line-info"><strong>${line.name}</strong><span>${money(line.price)} each</span></div>
+        <div class="quantity-control"><button type="button" data-qty="${line.id}" data-delta="-1" aria-label="Remove one ${line.name}">−</button><span>${line.qty}</span><button type="button" data-qty="${line.id}" data-delta="1" aria-label="Add one ${line.name}">+</button></div>
+      </article>`).join("") : '<p class="cart-empty">Your bag is waiting for something good.</p>';
+  };
+  const add = (item:Line) => {
+    const found = cart.find(line=>line.id===item.id);
+    if (found) found.qty += 1; else cart.push({...item,qty:1});
+    save(); render(); openCart();
+  };
+  const openCart = () => { drawer?.classList.add("is-open"); drawer?.setAttribute("aria-hidden","false"); document.body.classList.add("cart-visible"); };
+  const closeCart = () => { drawer?.classList.remove("is-open"); drawer?.setAttribute("aria-hidden","true"); document.body.classList.remove("cart-visible"); };
+  openButton?.addEventListener("click",openCart);
+  drawer?.querySelectorAll("[data-cart-close]").forEach(el=>el.addEventListener("click",closeCart));
+  document.addEventListener("click",(event)=>{
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-add-to-cart]");
+    if (button) add({id:button.dataset.id || "",name:button.dataset.name || "",price:Number(button.dataset.price || 0),qty:1});
+    const qtyButton = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-qty]");
+    if (qtyButton) {
+      const line = cart.find(item=>item.id===qtyButton.dataset.qty);
+      if (line) { line.qty += Number(qtyButton.dataset.delta); if (line.qty <= 0) cart=cart.filter(item=>item.id!==line.id); save(); render(); }
+    }
+  });
+  checkout?.addEventListener("click",()=>{
+    if (!cart.length) return;
+    const customer = nameInput?.value.trim() || "Customer";
+    const orderType = typeInput?.value || "Pickup";
+    const note = noteInput?.value.trim();
+    const total = cart.reduce((sum,line)=>sum+line.price*line.qty,0);
+    const rows = cart.map(line=>`• ${line.qty} × ${line.name} — ${money(line.price*line.qty)}`).join("\n");
+    const message = `Hello Hotwrapzzz! I'd like to place an order.\n\nName: ${customer}\nOrder type: ${orderType}\n\n${rows}\n\nSubtotal: ${money(total)}${note ? "\nNote: "+note : ""}\n\nPlease confirm availability and any applicable delivery fee. Thank you.`;
+    window.open("https://wa.me/2348039283665?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
+  });
+  read(); render();
+</script>

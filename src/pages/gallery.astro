@@ -1,10 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+const photos = [
+"FB_IMG_1796803705325.jpg","FB_IMG_1796803707340.jpg","FB_IMG_1796803709562.jpg","FB_IMG_1796803712447.jpg","FB_IMG_1796803718372.jpg","FB_IMG_1796803739157.jpg","FB_IMG_1796806723772.jpg","FB_IMG_1796806733020.jpg","FB_IMG_1796806783793.jpg","FB_IMG_1796806795734.jpg","FB_IMG_1796806797897.jpg","FB_IMG_1796806810340.jpg","FB_IMG_1796806816939.jpg","FB_IMG_1796806825180.jpg","FB_IMG_1796806854973.jpg","FB_IMG_1796806874534.jpg","FB_IMG_1796806918655.jpg","FB_IMG_1796806947882.jpg","FB_IMG_1796806960480.jpg","FB_IMG_1796806964597.jpg","FB_IMG_1796806988932.jpg","FB_IMG_1796806999306.jpg","FB_IMG_1796807009665.jpg","FB_IMG_1796807035520.jpg","FB_IMG_1796807040584.jpg","FB_IMG_1796807044910.jpg","FB_IMG_1796807049053.jpg","FB_IMG_1796807053093.jpg","FB_IMG_1796807059519.jpg","FB_IMG_1796807088154.jpg","FB_IMG_1796807127109.jpg","FB_IMG_1796807137123.jpg","FB_IMG_1796807161793.jpg","FB_IMG_1796807167876.jpg"
+];
 ---
 <BaseLayout title="Gallery | Hotwrapzzz">
-  <main style="padding:4rem 1.5rem;max-width:60rem;margin:auto">
-    <h1 style="font-family:Mochilo,cursive;font-size:4rem;color:#560000">The Gallery</h1>
-    <p>Food photography and the brand video will be arranged here.</p>
-    <a href="/">Back home</a>
+  <main>
+    <section class="page-hero"><p class="eyebrow">LOOK GOOD. TASTE BETTER.</p><h1>Good things<br/><em>on display.</em></h1><p>A peek at the Hotwrapzzz world. Real food, straight from the collection.</p></section>
+    <section class="section-wrap gallery-content"><div class="gallery-grid">{photos.map((photo,i)=><figure class="gallery-item"><img src={"/images/"+photo} alt={"Hotwrapzzz food photography "+(i+1)} loading="lazy"/></figure>)}</div></section>
+    <section class="video-feature section-wrap"><div><p class="eyebrow">TAKE A CLOSER LOOK</p><h2>Hotwrapzzz<br/><em>in motion.</em></h2></div><video controls playsinline preload="metadata" poster="/images/FB_IMG_1796803705325.jpg"><source src="/2026-12-09_09-11-32_0.mp4" type="video/mp4"/>Your browser does not support embedded video.</video></section>
   </main>
 </BaseLayout>
