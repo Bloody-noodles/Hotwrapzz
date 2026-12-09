@@ -62,6 +62,15 @@ const catalogue = menuItems.map(({id,name,price})=>({id,name,price}));
   const openCart = () => { drawer?.classList.add("is-open"); drawer?.setAttribute("aria-hidden","false"); document.body.classList.add("cart-visible"); };
   const closeCart = () => { drawer?.classList.remove("is-open"); drawer?.setAttribute("aria-hidden","true"); document.body.classList.remove("cart-visible"); };
   openButton?.addEventListener("click",openCart);
+  window.addEventListener("hotwrapzzz:add-item",(event)=>{
+    const detail=(event as CustomEvent<{id:string;quantity:number}>).detail;
+    const item=catalogue.get(detail?.id);
+    if(!item)return;
+    const quantity=Math.max(1,Math.min(10,Math.floor(Number(detail.quantity)||1)));
+    const existing=cart.find(line=>line.id===item.id);
+    if(existing)existing.qty=Math.min(50,existing.qty+quantity);else cart.push({...item,qty:quantity});
+    save();render();openCart();
+  });
   drawer?.querySelectorAll("[data-cart-close]").forEach(el=>el.addEventListener("click",closeCart));
   document.addEventListener("click",(event)=>{
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-add-to-cart]");
